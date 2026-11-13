@@ -11,6 +11,20 @@ Your RAG AI Agent now includes a professional analytics system to monitor chat p
 
 ### 1. Start the Analytics Stack
 
+Set `CLICKHOUSE_PASSWORD` in the deployment's private `.env` before starting Compose.
+There is no shared fallback password. LangGraph, the analytics API, ClickHouse and the
+Grafana datasource all consume this setting. Keep `.env` out of Git and restrict its
+filesystem permissions.
+
+For an existing deployment, rotate these four components together in an approved
+maintenance window: preserve the exact images, Compose overrides, configuration and
+data mounts; update the private setting; then recreate only the affected services
+without pulling images or deleting volumes. A running Python process keeps its old
+credential, so editing `.env` alone does not complete rotation. Verify new authentication,
+rejection of the previous password, analytics health and Grafana queries afterwards.
+If validation fails, restore the saved configuration/credential and exact prior images;
+retain the existing database and LangGraph runtime volumes throughout recovery.
+
 ```bash
 docker compose up -d clickhouse grafana
 ```

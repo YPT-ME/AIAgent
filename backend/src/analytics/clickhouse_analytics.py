@@ -36,7 +36,7 @@ class ClickHouseAnalytics:
         host: str = "clickhouse",
         port: int = 8123,
         username: str = "analytics",
-        password: str = "analytics_password",
+        password: str = "",
         database: str = "analytics",
     ):
         """
@@ -52,6 +52,8 @@ class ClickHouseAnalytics:
         self.host = host
         self.port = port
         self.username = username
+        if not password:
+            raise ValueError("CLICKHOUSE_PASSWORD must be configured")
         self.password = password
         self.database = database
         self._client: Optional[Client] = None
@@ -371,7 +373,7 @@ def get_analytics() -> ClickHouseAnalytics:
             host=os.getenv("CLICKHOUSE_HOST", "clickhouse"),
             port=int(os.getenv("CLICKHOUSE_PORT", "8123")),
             username=os.getenv("CLICKHOUSE_USER", "analytics"),
-            password=os.getenv("CLICKHOUSE_PASSWORD", "analytics_password"),
+            password=os.getenv("CLICKHOUSE_PASSWORD", ""),
             database=os.getenv("CLICKHOUSE_DB", "analytics"),
         )
     

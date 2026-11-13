@@ -15,5 +15,5 @@ datasources:
       secure: false
       username: analytics
     secureJsonData:
-      password: analytics_password
+      password: $CLICKHOUSE_PASSWORD
     editable: false

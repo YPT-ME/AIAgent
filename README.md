@@ -255,6 +255,7 @@ Built-in real-time analytics with **ClickHouse + Grafana**:
 **Required:**
 - `OPENAI_API_KEY` - Your OpenAI API key
 - `LANGGRAPH_API_KEY` - Server authentication (min 32 chars)
+- `CLICKHOUSE_PASSWORD` - Private analytics database password, shared by the four analytics consumers; no default is supplied
 
 **Optional:** Customize models, chunk sizes, rate limits, analytics settings, and more.
 
