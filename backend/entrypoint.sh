@@ -18,6 +18,9 @@ else
 fi
 
 # Start LangGraph Server
+# This deployment has no bundled graph UI. Starlette still mounts this directory;
+# an existing empty root returns 404 for unused /ui paths instead of HTTP 500.
+mkdir -p /app/.langgraph_api/ui/public
 echo "🚀 Starting LangGraph Server..."
 echo "==================================="
 exec "$@"

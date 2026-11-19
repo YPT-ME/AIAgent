@@ -113,6 +113,10 @@ step "Rebuilding the index from scratch (this may take a few minutes)..."
     || fail "Ingestion failed. $SERVICE was not recreated. If only the manifest save failed, the agent may already have reloaded the published snapshot; inspect the error and retry ingestion."
 
 # 3. Recreate (not just restart) so the agent drops its cached index and picks up .env changes
+step "Preserving bounded runtime log metadata before recreation..."
+CONTAINER_ID=$("${DC[@]}" ps -q "$SERVICE")
+python3 backend/scripts/archive_runtime_logs.py "$CONTAINER_ID" /var/lib/aiagent-log-evidence \
+    || fail "Log evidence could not be preserved. $SERVICE was not recreated."
 step "Restarting $SERVICE..."
 "${DC[@]}" up -d --force-recreate --no-deps "$SERVICE"
 wait_for_server || fail "$SERVICE did not come back up. Check: ${DC[*]} logs $SERVICE"

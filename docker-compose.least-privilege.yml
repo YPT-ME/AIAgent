@@ -1,0 +1,5 @@
+# Existing initialized analytics database only. Bootstrap/restore schema before enabling.
+services:
+  clickhouse:
+    volumes:
+      - ./backend/src/analytics/least-privilege.xml:/etc/clickhouse-server/users.d/zz-analytics-least-privilege.xml:ro

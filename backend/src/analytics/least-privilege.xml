@@ -1,0 +1,33 @@
+<clickhouse>
+  <users>
+    <analytics>
+      <access_management remove="remove"/>
+      <named_collection_control remove="remove"/>
+      <show_named_collections_secrets remove="remove"/>
+      <grants>
+        <query>GRANT SELECT ON analytics.chat_messages</query>
+        <query>GRANT SELECT ON analytics.tool_calls</query>
+        <query>GRANT SELECT ON analytics.chat_sessions</query>
+        <query>GRANT SELECT ON analytics.chat_errors</query>
+        <query>GRANT SELECT ON analytics.mv_hourly_messages</query>
+        <query>GRANT SELECT ON analytics.mv_daily_users</query>
+        <query>GRANT SELECT ON analytics.mv_tool_stats</query>
+        <query>GRANT SELECT ON analytics.mv_error_stats</query>
+        <query>GRANT SELECT ON analytics.v_response_time_percentiles</query>
+        <query>GRANT SELECT ON analytics.v_top_users</query>
+        <query>GRANT SELECT ON analytics.v_popular_tools</query>
+        <query>GRANT SELECT ON analytics.v_recent_errors</query>
+        <query>GRANT INSERT ON analytics.chat_messages</query>
+        <query>GRANT INSERT ON analytics.tool_calls</query>
+        <query>GRANT INSERT ON analytics.chat_sessions</query>
+        <query>GRANT INSERT ON analytics.chat_errors</query>
+        <query>GRANT SELECT ON system.columns</query>
+        <query>GRANT SELECT ON system.tables</query>
+        <query>GRANT SELECT ON system.databases</query>
+        <query>GRANT SELECT ON system.settings</query>
+        <query>GRANT SELECT ON system.formats</query>
+        <query>GRANT SELECT ON system.time_zones</query>
+      </grants>
+    </analytics>
+  </users>
+</clickhouse>
