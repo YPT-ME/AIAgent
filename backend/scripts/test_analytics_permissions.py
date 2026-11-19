@@ -21,6 +21,12 @@ for grant in root.findall('.//query'):
         table=grant.text.removeprefix('GRANT SELECT ON ')
         q=query('SELECT count() FROM '+table);assert q.returncode==0,q.stderr;checks+=1
 for sql in [
+    "SELECT user,toString(initial_address),query_kind,type,count(),min(event_time),sum(read_rows),sum(result_bytes) FROM system.query_log GROUP BY user,initial_address,query_kind,type LIMIT 1",
+    "SELECT countIf(positionCaseInsensitive(query,'Executable')>0) FROM system.query_log WHERE event_time>=now()-INTERVAL 24 HOUR",
+    "SELECT name,storage,auth_type,host_ip FROM system.users",
+]:
+    q=query(sql);assert q.returncode==0,q.stderr;checks+=1
+for sql in [
     'CREATE USER fixture_denied',
     'CREATE TABLE analytics.fixture_denied (id UInt8) ENGINE=Memory',
     'ALTER TABLE analytics.chat_errors ADD COLUMN fixture_denied UInt8',
@@ -28,6 +34,7 @@ for sql in [
     'GRANT SELECT ON analytics.* TO analytics WITH GRANT OPTION',
     'SYSTEM RELOAD CONFIG',
     "SELECT * FROM file('fixture-does-not-exist.csv',CSV,'id UInt8')",
+    'SELECT auth_params FROM system.users',
 ]:
     q=query(sql);assert q.returncode!=0 and 'ACCESS_DENIED' in q.stderr,q.stderr;checks+=1
 print(f'PASS: {checks} same-image least-privilege checks')

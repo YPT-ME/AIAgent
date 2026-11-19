@@ -27,6 +27,9 @@
         <query>GRANT SELECT ON system.settings</query>
         <query>GRANT SELECT ON system.formats</query>
         <query>GRANT SELECT ON system.time_zones</query>
+        <!-- Existing read-only security inspection, excluding auth secrets. -->
+        <query>GRANT SELECT (user, initial_address, query_kind, type, event_time, read_rows, result_bytes, query) ON system.query_log</query>
+        <query>GRANT SELECT (name, storage, auth_type, host_ip) ON system.users</query>
       </grants>
     </analytics>
   </users>

@@ -23,6 +23,10 @@ files and exact image overrides. The runtime account reads the application
 tables/views and limited driver metadata, and inserts into the four event
 tables. It cannot manage users, grant privileges, change/drop schema, execute
 SYSTEM operations or use external data sources.
+Existing security inspection retains SELECT only for the required query-log
+columns and user name/storage/authentication type/network metadata. Authentication
+parameters and other user-secret columns are excluded. This is read-only audit
+visibility, without access-management privileges.
 
 For a fresh installation, initialize the schema using the normal bootstrap
 configuration first; then add this override before allowing application access.
