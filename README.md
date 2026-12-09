@@ -1,14 +1,40 @@
-# RAG AI Agent Monorepo
+# AIAgent — document question answering with RAG
 
-A production-ready Retrieval-Augmented Generation (RAG) AI Agent built with **LangGraph Server**, **LangChain**, **LlamaIndex**, **FAISS**, and **OpenAI**. Features official **Agent Chat UI** with comprehensive analytics and monitoring.
+A self-hosted retrieval-augmented generation application built with Python, TypeScript, LangGraph, LangChain, LlamaIndex and FAISS. It combines document ingestion, streamed answers and an analytics stack with ClickHouse and Grafana.
 
-**Build your own AI agent with custom knowledge base** - Production-ready solution for deploying conversational AI applications with document retrieval capabilities.
+Created and maintained by [Daniel Neto](https://github.com/DanielnetoDotCom). The project is a practical example of connecting a retrieval backend, a chat interface and operational telemetry.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Production Ready](https://img.shields.io/badge/status-production--ready-brightgreen.svg)](https://avideoagent.ypt.me/)
-[![Enterprise Grade](https://img.shields.io/badge/analytics-enterprise--grade-blue.svg)](http://localhost:3002)
-[![Docker](https://img.shields.io/badge/docker-required-blue.svg)](https://www.docker.com/)
+[Architecture](ARCHITECTURE.md) · [Quick start](#quick-start) · [Contributing](CONTRIBUTING.md) · [License](LICENSE) · [Maintainer portfolio](https://danielneto.com/)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](backend/pyproject.toml)
+
+## Engineering overview
+
+| Component | Responsibility |
+| --- | --- |
+| Ingestion | Parse PDF and Markdown documents, split content and generate embeddings. |
+| Retrieval | Search a FAISS index and supply document context to the agent. |
+| Agent | Orchestrate retrieval and streamed responses through LangGraph. |
+| Interface | A TypeScript/Next.js chat interface based on the upstream Agent Chat UI. |
+| Observability | Record response timing, token usage, tool calls and session metrics with ClickHouse and Grafana. |
+| Deployment | Docker Compose services configured through environment variables. |
+
+Incremental ingestion tracks document hashes to avoid re-embedding unchanged content, replaces changed chunks and removes deleted documents. The operational details and concurrency limits are documented below.
+
+## Validation and limits
+
+The [backend tests](backend/tests) cover ingestion, chunking, retrieval and application regressions. Install the development dependencies and run them from the backend directory:
+
+```bash
+cd backend
+python -m pip install -e ".[dev]"
+python -m pytest tests/
+```
+
+The [representative-question checks](backend/tests/test_representative_questions.py) validate source documents and expected facts; they do **not** measure the quality of generated answers. LLM output, retrieval quality, cost and latency require evaluation against your own document collection and workload.
+
+No end-to-end throughput benchmark is published here. Database vendor throughput figures are not a benchmark of this application. Capacity depends on model/provider limits, hardware, document size and deployment settings.
 
 ## 📸 Screenshots
 
@@ -22,36 +48,7 @@ A production-ready Retrieval-Augmented Generation (RAG) AI Agent built with **La
 
 ## 🎥 Live Demo
 
-**[Try it now: AVideo AI Agent](https://avideoagent.ypt.me/)** - A fully functional AI assistant specialized in the [AVideo Platform](https://github.com/WWBN/AVideo) documentation, demonstrating enterprise-grade RAG capabilities with 500+ documents indexed.
-
-## 🎯 Key Highlights
-
-**Why This Project Stands Out:**
-
-- ⚡ **Performance Optimized**: Incremental document processing with SHA256 hash tracking - only re-processes changed files, saving compute time and costs
-- 🏢 **Production-Grade Architecture**: Enterprise-ready with ClickHouse analytics processing millions of events/second, comprehensive error tracking, and Grafana dashboards
-- 🔐 **Security-First Design**: Implements API authentication, rate limiting (20 req/min default), input validation, and cost monitoring to prevent abuse
-- 📊 **Observable & Debuggable**: Real-time metrics tracking response times (p50/p90/p95/p99 percentiles), token usage, tool calls, and session analytics
-- 🔧 **Developer Experience**: Single `.env` configuration, automatic document ingestion on startup, hot-reload in dev mode, comprehensive error logging
-- 🚀 **Scalable Foundation**: Containerized microservices architecture ready for horizontal scaling, with async operations throughout
-
-**Technical Achievements:**
-- Built complete RAG pipeline from scratch (ingestion → embedding → retrieval → generation)
-- Integrated 5 major technologies (LangGraph, LangChain, LlamaIndex, FAISS, OpenAI) into cohesive system
-- Implemented professional analytics stack comparable to commercial products
-- Designed modular architecture enabling easy customization for different knowledge domains
-
-## ✨ Core Features
-
-- 🤖 **Production-Ready Agent**: LangGraph-powered agent with streaming responses and conversation memory
-- 📚 **Smart RAG Pipeline**: LlamaIndex document parsing (PDF/Markdown) → OpenAI embeddings → FAISS vector search with similarity ranking
-- 💬 **Modern Chat UI**: Official LangChain Agent Chat interface with real-time WebSocket streaming
-- 📊 **Enterprise Analytics**: ClickHouse (10M+ events/sec capability) + Grafana dashboards with 90-day retention and auto-cleanup
-- 🔒 **Security Hardened**: JWT authentication, configurable rate limiting, input sanitization, and usage cost tracking
-- 🐳 **Fully Containerized**: 6 microservices orchestrated with Docker Compose, health checks, and graceful shutdown
-- 🚀 **Zero-Config Start**: Single `.env` file, automatic document ingestion, and pre-configured analytics dashboards
-- 🐳 **Docker Ready**: Complete containerized deployment
-- 🚀 **Easy Setup**: Single `.env` configuration for all services
+**[Try it now: AVideo AI Agent](https://avideoagent.ypt.me/)** - An example assistant over the [AVideo Platform](https://github.com/WWBN/AVideo) documentation. The indexed collection and available features depend on the running deployment.
 
 ## 🏗️ Architecture
 
@@ -107,7 +104,7 @@ See detailed architecture documentation in [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Docker & Docker Compose** (handles all dependencies)
 - **OpenAI API Key** ([Get one here](https://platform.openai.com/api-keys))
 
-## 🛠️ Quick Start
+## Quick start
 
 ### 1. Clone and Setup Environment
 
@@ -244,7 +241,7 @@ Built-in real-time analytics with **ClickHouse + Grafana**:
 - 📈 Response times, token usage, tool calls
 - 👥 User engagement and session tracking  
 - 🚨 Error monitoring and alerting
-- ⚡ Handles millions of events/second
+- Event storage and aggregation for the configured workload; benchmark your own deployment before setting capacity targets.
 
 **Access Dashboard:** http://localhost:3002 (admin/admin)
 
@@ -276,7 +273,7 @@ See detailed system architecture, scalability considerations, and design decisio
 
 ## 🤝 Contributing
 
-**Want to contribute?** Read [CONTRIBUTING.md](CONTRIBUTING.md) • [Code of Conduct](SECURITY.md)
+**Want to contribute?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Security Policy](SECURITY.md)
 
 ## 🔒 Security
 
@@ -321,12 +318,3 @@ If this project helped you, please:
 - [ClickHouse](https://clickhouse.com/) - Analytics database
 - [Grafana](https://grafana.com/) - Monitoring dashboards
 
----
-
-## 🏷️ Keywords & Topics
-
-`RAG` `Retrieval-Augmented-Generation` `AI-Agent` `LangChain` `LangGraph` `OpenAI` `GPT-4` `LLM` `Chatbot` `Virtual-Assistant` `Document-QA` `Knowledge-Base` `Vector-Database` `FAISS` `Embeddings` `Semantic-Search` `LlamaIndex` `Python` `TypeScript` `Next.js` `Docker` `Microservices` `ClickHouse` `Grafana` `Analytics` `Real-Time` `Streaming` `WebSocket` `Enterprise-AI` `Production-Ready` `Chat-UI` `PDF-Parser` `Markdown` `NLP` `Machine-Learning` `AI-Application` `Conversational-AI` `LangGraph-Server` `FastAPI` `React` `Full-Stack` `DevOps` `Monitoring` `Observability`
-
----
-
-**Built with ❤️ as a production-ready foundation for building custom AI agents**
