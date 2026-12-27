@@ -7,6 +7,30 @@ Agent Chat UI is a Next.js application which enables chatting with any LangGraph
 
 ## Setup
 
+### Reproducible security updates
+
+The application pins Next.js and its ESLint configuration to 15.5.31, and React
+and React DOM to 19.1.10. The supported Next.js image dependency is pinned to
+Sharp 0.35.5; PostCSS is pinned to 8.5.23 throughout the dependency tree. Both npm
+and pnpm overrides must stay aligned. These versions include the relevant
+[Next.js security updates](https://github.com/vercel/next.js/releases/tag/v15.5.31).
+
+Docker builds use `pnpm-lock.yaml` and the `packageManager` version in
+`package.json`. Use `corepack pnpm install --frozen-lockfile`, then
+`corepack pnpm lint` and `corepack pnpm build` to validate a checkout. Keep the
+alternative npm lockfile synchronized when updating dependencies, and review
+both audit results rather than assuming that a framework update fixes every
+package in the application.
+
+Before releasing an updated image, exercise the standalone chat, its API proxy,
+message streaming, thread state, mobile composer and embedding in the target
+site. An isolated HTTP/SSE backend fixture can validate these interface flows
+without making paid model calls; it does not validate a real model response or
+knowledge-base retrieval. The December 2026 update was tested with the local
+Docker-hosted `vlu.me` site. Deploy the built image separately from updating the
+checkout: an existing container keeps its previous bundled dependencies until
+it is replaced. Preserve the previous image and deployment settings for rollback.
+
 > [!TIP]
 > Don't want to run the app locally? Use the deployed site here: [agentchat.vercel.app](https://agentchat.vercel.app)!
 
